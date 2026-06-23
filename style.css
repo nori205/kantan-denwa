@@ -1,0 +1,476 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+:root {
+  --bg: #1A1A2E;
+  --card: #16213E;
+  --border: #2A4A7F;
+  --green: #2ECC71;
+  --red: #E74C3C;
+  --blue: #3498DB;
+  --line: #06C755;
+  --gold: #FFD700;
+  --white: #FFFFFF;
+  --gray: #8899AA;
+  --missed-bg: #2C1810;
+  --missed-border: #E74C3C;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN', 'Noto Sans JP', sans-serif;
+  overflow: hidden;
+}
+
+/* ===== スクリーン管理 ===== */
+.screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0; left: 0;
+  background: var(--bg);
+  overflow-y: auto;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== ホーム画面 ===== */
+#screen-home {
+  padding: 16px;
+  gap: 10px;
+}
+
+.contacts-area {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.contact-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 8px;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.1s;
+  gap: 12px;
+}
+.contact-card:active { transform: scale(0.97); opacity: 0.85; }
+
+.contact-photo {
+  width: min(30vw, 130px);
+  height: min(30vw, 130px);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2A4A7F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  flex-shrink: 0;
+}
+.contact-photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.contact-name {
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: bold;
+  color: var(--gold);
+  text-align: center;
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+.no-contacts {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--gray);
+  font-size: 18px;
+  line-height: 2;
+}
+
+/* 不在着信 */
+.missed-call {
+  display: none;
+  background: var(--missed-bg);
+  border: 2px solid var(--missed-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  gap: 12px;
+  align-items: center;
+}
+.missed-call.show { display: flex; }
+.missed-call-text {
+  flex: 1;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--white);
+}
+.btn-callback {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 下部ボタン */
+.bottom-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.big-btn {
+  width: 100%;
+  height: 80px;
+  border: none;
+  border-radius: 16px;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: bold;
+  color: var(--white);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 0.1s;
+  flex-shrink: 0;
+}
+.big-btn:active { opacity: 0.8; }
+.btn-line { background: var(--line); }
+.btn-photo { background: var(--blue); }
+
+.version-label {
+  text-align: center;
+  font-size: 12px;
+  color: #334455;
+  padding: 4px 0;
+  cursor: default;
+}
+
+/* ===== ヘッダー（共通） ===== */
+.page-header {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  padding: 12px 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.page-title {
+  flex: 1;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+.btn-back {
+  background: #0F3460;
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 18px;
+  cursor: pointer;
+}
+.header-spacer { width: 80px; }
+
+/* ===== 写真画面 ===== */
+#screen-photos { gap: 0; }
+
+.photo-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  align-content: start;
+}
+.photo-item {
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.photo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.1s;
+}
+.photo-item:active img { opacity: 0.7; }
+
+.no-photos {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--gray);
+  font-size: 20px;
+  line-height: 2;
+}
+
+.btn-take-photo {
+  background: var(--blue);
+  color: var(--white);
+  border: none;
+  margin: 16px;
+  height: 80px;
+  border-radius: 16px;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-take-photo:active { opacity: 0.8; }
+
+/* ===== 設定画面 ===== */
+#screen-settings { gap: 0; }
+
+.contact-setting-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-setting-item {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  gap: 14px;
+}
+.setting-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2A4A7F;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  overflow: hidden;
+}
+.setting-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.setting-info { flex: 1; min-width: 0; }
+.setting-name { font-size: 22px; font-weight: bold; color: var(--white); }
+.setting-phone { font-size: 16px; color: var(--gray); margin-top: 4px; }
+.setting-actions { display: flex; flex-direction: column; gap: 8px; }
+.btn-edit {
+  background: var(--blue);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.btn-delete {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.max-note {
+  text-align: center;
+  font-size: 15px;
+  color: var(--gray);
+  padding: 8px;
+  display: none;
+}
+.max-note.show { display: block; }
+
+.btn-add-contact {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  margin: 16px;
+  height: 72px;
+  border-radius: 16px;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-add-contact:disabled {
+  background: #334455;
+  cursor: not-allowed;
+}
+
+/* ===== 連絡先追加画面 ===== */
+#screen-add-contact {
+  overflow-y: auto;
+}
+.add-contact-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px;
+  gap: 16px;
+}
+.photo-picker {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 48px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.photo-picker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.photo-picker-hint {
+  font-size: 14px;
+  color: var(--gray);
+  text-align: center;
+}
+.form-label {
+  width: 100%;
+  font-size: 20px;
+  color: var(--gray);
+  margin-bottom: -8px;
+}
+.form-input {
+  width: 100%;
+  height: 64px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  color: var(--white);
+  font-size: 24px;
+  padding: 0 16px;
+  outline: none;
+}
+.form-input:focus { border-color: var(--blue); }
+.btn-save {
+  width: 100%;
+  height: 72px;
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  border-radius: 16px;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn-cancel-form {
+  width: 100%;
+  height: 60px;
+  background: #0F3460;
+  color: var(--white);
+  border: none;
+  border-radius: 16px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* ===== フォトビューア（モーダル） ===== */
+.photo-viewer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.photo-viewer.show { display: flex; }
+.photo-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.photo-viewer-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(0,0,0,0.6);
+  color: var(--white);
+  border: none;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== トースト通知 ===== */
+.toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.85);
+  color: var(--white);
+  padding: 14px 28px;
+  border-radius: 24px;
+  font-size: 18px;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }

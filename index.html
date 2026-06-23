@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="かんたん電話">
+  <meta name="theme-color" content="#1A1A2E">
+  <title>かんたん電話</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- ===== ホーム画面 ===== -->
+  <div id="screen-home" class="screen active">
+
+    <!-- 連絡先カードエリア -->
+    <div id="contactsArea" class="contacts-area"></div>
+
+    <!-- 連絡先なしメッセージ -->
+    <div id="noContacts" class="no-contacts" style="display:none">
+      れんらくさきが<br>とうろくされていません<br><br>
+      <small>（バージョン番号を5びょうおさえると<br>せってい画面がひらきます）</small>
+    </div>
+
+    <!-- 不在着信（手動で非表示/表示切替） -->
+    <div id="missedCallBanner" class="missed-call">
+      <div id="missedCallText" class="missed-call-text"></div>
+      <button id="btnCallback" class="btn-callback">かけなおす</button>
+    </div>
+
+    <div class="bottom-buttons">
+      <!-- LINEボタン -->
+      <button class="big-btn btn-line" onclick="openLine()">
+        💬 　LINEを　ひらく
+      </button>
+
+      <!-- 写真ボタン -->
+      <button class="big-btn btn-photo" onclick="showScreen('screen-photos'); renderPhotos();">
+        📷 　しゃしんを　みる
+      </button>
+    </div>
+
+    <!-- 設定への隠しアクセス（5秒長押し） -->
+    <div id="versionLabel" class="version-label">ver 1.0</div>
+  </div>
+
+  <!-- ===== 写真画面 ===== -->
+  <div id="screen-photos" class="screen">
+    <div class="page-header">
+      <button class="btn-back" onclick="showScreen('screen-home')">◀ もどる</button>
+      <div class="page-title">しゃしん</div>
+      <div class="header-spacer"></div>
+    </div>
+
+    <div id="photoGrid" class="photo-grid"></div>
+
+    <div id="noPhotos" class="no-photos" style="display:none">
+      しゃしんは まだ ありません<br>
+      ボタンを おして とってみましょう
+    </div>
+
+    <button class="btn-take-photo" onclick="takePhoto()">
+      📷 　しゃしんを とる
+    </button>
+
+    <!-- カメラ起動用の隠し input -->
+    <input id="cameraInput" type="file" accept="image/*" capture="environment"
+           style="display:none">
+  </div>
+
+  <!-- ===== 設定画面 ===== -->
+  <div id="screen-settings" class="screen">
+    <div class="page-header">
+      <button class="btn-back" onclick="showScreen('screen-home')">✕ とじる</button>
+      <div class="page-title">れんらくさきの せってい</div>
+      <div class="header-spacer"></div>
+    </div>
+
+    <div id="contactSettingList" class="contact-setting-list"></div>
+
+    <div id="maxNote" class="max-note">※ さいだい3人まで とうろく できます</div>
+
+    <button id="btnAddContact" class="btn-add-contact"
+            onclick="openAddContactScreen()">
+      ＋ れんらくさきを ついか
+    </button>
+  </div>
+
+  <!-- ===== 連絡先追加・編集画面 ===== -->
+  <div id="screen-add-contact" class="screen">
+    <div class="page-header">
+      <button class="btn-back" onclick="showScreen('screen-settings'); renderSettings();">◀ もどる</button>
+      <div class="page-title">れんらくさきを とうろく</div>
+      <div class="header-spacer"></div>
+    </div>
+
+    <div class="add-contact-form">
+
+      <!-- 顔写真 -->
+      <div id="photoPicker" class="photo-picker">👤</div>
+      <p class="photo-picker-hint">タップして しゃしんを えらぶ</p>
+
+      <!-- 隠しファイル入力 -->
+      <input id="contactPhotoInput" type="file" accept="image/*"
+             style="display:none">
+
+      <!-- 名前 -->
+      <label class="form-label">なまえ</label>
+      <input id="formName" class="form-input" type="text"
+             placeholder="例：むすめ" maxlength="10">
+
+      <!-- 電話番号 -->
+      <label class="form-label">でんわばんごう</label>
+      <input id="formPhone" class="form-input" type="tel"
+             placeholder="例：090-1234-5678">
+
+      <!-- 保存ボタン -->
+      <button class="btn-save" onclick="saveContact()">ほぞん する</button>
+
+      <button class="btn-cancel-form"
+              onclick="showScreen('screen-settings'); renderSettings();">
+        もどる
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 写真ビューア ===== -->
+  <div id="photoViewer" class="photo-viewer" onclick="closePhotoViewer()">
+    <img id="photoViewerImg" src="" alt="写真">
+    <button class="photo-viewer-close" onclick="closePhotoViewer()">✕</button>
+  </div>
+
+  <!-- ===== トースト通知 ===== -->
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
