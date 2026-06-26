@@ -63,10 +63,18 @@ function renderHome() {
 
 // ===== LINEを開く =====
 function openLine() {
-  window.location.href = 'line://';
+  const a = document.createElement('a');
+  a.href = 'line://';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  // ページにフォーカスが残っていたらLINEが開けなかった可能性
   setTimeout(() => {
-    showToast('LINEが みつかりません。\nインストールされているか かくにんしてください。');
-  }, 1500);
+    if (document.hasFocus()) {
+      showToast('LINEが みつかりません。\nインストールを かくにんしてください。');
+    }
+  }, 2000);
 }
 
 // ===== 写真画面 =====
@@ -106,25 +114,52 @@ function closePhotoViewer() {
 // カメラで撮影
 function takePhoto() {
   const input = document.getElementById('cameraInput');
+  input.value = '';
   input.click();
+}
+
+// 画像をリサイズ・圧縮してからBase64で返す
+function compressImage(dataUrl, callback) {
+  const img = new Image();
+  img.onload = () => {
+    const maxWidth = 800;
+    let w = img.width;
+    let h = img.height;
+    if (w > maxWidth) {
+      h = Math.round(h * maxWidth / w);
+      w = maxWidth;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    callback(canvas.toDataURL('image/jpeg', 0.7));
+  };
+  img.src = dataUrl;
 }
 
 document.getElementById('cameraInput').addEventListener('change', function() {
   const file = this.files[0];
   if (!file) return;
+  this.value = '';
 
   const reader = new FileReader();
   reader.onload = (e) => {
-    const photos = loadPhotos();
-    photos.unshift(e.target.result);
-    // 最大50枚まで保存
-    if (photos.length > 50) photos.splice(50);
-    savePhotos(photos);
-    renderPhotos();
-    showToast('しゃしんを ほぞん しました');
+    compressImage(e.target.result, (compressed) => {
+      const photos = loadPhotos();
+      photos.unshift(compressed);
+      // 最大50枚まで保存
+      if (photos.length > 50) photos.splice(50);
+      try {
+        savePhotos(photos);
+        renderPhotos();
+        showToast('しゃしんを ほぞん しました');
+      } catch (err) {
+        showToast('ほぞんに しっぱい しました。\nしゃしんを けして ようりょうを あけてください。');
+      }
+    });
   };
   reader.readAsDataURL(file);
-  this.value = '';
 });
 
 // ===== 設定画面 =====
