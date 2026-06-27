@@ -63,13 +63,7 @@ function renderHome() {
 
 // ===== LINEを開く =====
 function openLine() {
-  const a = document.createElement('a');
-  a.href = 'line://';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-
-  // ページにフォーカスが残っていたらLINEが開けなかった可能性
+  window.location.href = 'line://nv/home';
   setTimeout(() => {
     if (document.hasFocus()) {
       showToast('LINEが みつかりません。\nインストールを かくにんしてください。');
@@ -141,10 +135,10 @@ function compressImage(dataUrl, callback) {
 document.getElementById('cameraInput').addEventListener('change', function() {
   const file = this.files[0];
   if (!file) return;
-  this.value = '';
 
   const reader = new FileReader();
   reader.onload = (e) => {
+    this.value = '';
     compressImage(e.target.result, (compressed) => {
       const photos = loadPhotos();
       photos.unshift(compressed);
